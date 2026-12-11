@@ -542,6 +542,8 @@ pub struct UiState {
     /// The Rename layers dialog (several layers), while open.
     pub batch_rename: Option<dialogs::BatchRenameUi>,
     pub left_collapsed: bool,
+    /// The right panel is closed (a phone starts so): choosing Design, Prototype or Dev Mode opens it.
+    pub right_collapsed: bool,
     pub comments: comments::CommentUi,
     pub versions: versions::VersionUi,
     /// The branch review dialog, while open.
@@ -661,6 +663,7 @@ impl Default for UiState {
             find: None,
             batch_rename: None,
             left_collapsed: false,
+            right_collapsed: false,
             comments: comments::CommentUi::default(),
             versions: versions::VersionUi::default(),
             branch_review: None,
@@ -890,13 +893,21 @@ impl FigApp {
                 "dialog.missingFonts" => missing_fonts::request(self),
                 "panel.shortcuts" => self.ui.shortcuts_panel = !self.ui.shortcuts_panel,
                 "palette.actions" => menus::toggle_palette(&mut self.ui),
-                "panel.design" => self.ui.right_tab = RightTab::Design,
-                "panel.prototype" => self.ui.right_tab = RightTab::Prototype,
+                "panel.design" => {
+                    self.ui.right_tab = RightTab::Design;
+                    self.ui.right_collapsed = false;
+                }
+                "panel.prototype" => {
+                    self.ui.right_tab = RightTab::Prototype;
+                    self.ui.right_collapsed = false;
+                }
                 "panel.designPrototype" => {
                     self.ui.right_tab = if self.ui.right_tab == RightTab::Prototype { RightTab::Design } else { RightTab::Prototype };
+                    self.ui.right_collapsed = false;
                 }
                 "panel.devMode" => {
                     self.ui.right_tab = if self.ui.right_tab == RightTab::Inspect { RightTab::Design } else { RightTab::Inspect };
+                    self.ui.right_collapsed = false;
                 }
                 "panel.leftSidebar" => self.ui.left_collapsed = !self.ui.left_collapsed,
                 "panel.widths" => {
@@ -1498,7 +1509,7 @@ impl FigApp {
                     layers::left_panel(self, ui)
                 });
         }
-        if !hidden {
+        if !hidden && !self.ui.right_collapsed {
             edges.push(("right", ui.available_rect_before_wrap().max.x - right_w, right_w, -1.0));
             egui::Panel::right("right_panel")
                 .resizable(false)

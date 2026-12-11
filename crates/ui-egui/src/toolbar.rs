@@ -82,13 +82,24 @@ pub(crate) fn main_width() -> f32 {
     GROUPS.len() as f32 * (cell + gap) + gap * 10.0 + 2.0 * (cell + gap) + 16.0 + 4.0 * 34.0 + 24.0
 }
 
+/// The main toolbar pill on `canvas` (the Actions palette matches it): one row, or on a canvas too
+/// narrow for that (a phone) two rows as wide as the tools, the tools above the rest.
+pub(crate) fn main_rect(canvas: Rect) -> Rect {
+    let (cell, gap) = (32.0, 4.0);
+    if canvas.width() >= main_width() + 16.0 {
+        return pill_rect(canvas, main_width());
+    }
+    let width = GROUPS.len() as f32 * (cell + gap) + gap * 10.0 + 12.0;
+    Rect::from_center_size(pos2(canvas.center().x, canvas.max.y - 12.0 - 48.0), vec2(width, 96.0))
+}
+
 fn main_toolbar(app: &mut FigApp, ui: &mut Ui, canvas: Rect, t: &Tokens) {
     let (cell, gap) = (32.0, 4.0);
-    let width = main_width();
-    let rect = pill(ui, &mut app.ui.nav, canvas, width, t);
+    let rect = pill_at(ui, &mut app.ui.nav, main_rect(canvas), t);
+    let two_rows = rect.height() > 48.0;
     let current = app.session.tool.tool;
     let mut x = rect.min.x + 8.0;
-    let cy = rect.center().y;
+    let cy = if two_rows { rect.min.y + 24.0 } else { rect.center().y };
     for g in GROUPS {
         let in_group = g.tools.iter().any(|(tid, _)| *tid == current);
         let shown = if in_group { current } else { remembered(ui, g.key, g.tools.first().map(|x| x.0).unwrap_or(ToolId::Move)) };
@@ -132,6 +143,8 @@ fn main_toolbar(app: &mut FigApp, ui: &mut Ui, canvas: Rect, t: &Tokens) {
             flyout(app, ui, g, pos2(r.min.x, rect.min.y - 8.0));
         }
     }
+    // In two rows the rest is centred on the second.
+    let (mut x, cy) = if two_rows { (rect.center().x - (2.0 * (cell + gap) + 8.0 + 4.0 * 34.0 + 4.0) / 2.0, rect.max.y - 24.0) } else { (x, cy) };
     // Resources (components, plugins) opens the Assets panel; Actions palette.
     for (icon, tip, id) in [
         (Icon::Assets, crate::shortcuts::key_tip(tr("Resources"), "Shift+I"), "resources"),
@@ -197,6 +210,10 @@ fn main_toolbar(app: &mut FigApp, ui: &mut Ui, canvas: Rect, t: &Tokens) {
                 2 => app.ui.right_tab = crate::RightTab::Prototype,
                 _ => app.ui.right_tab = crate::RightTab::Inspect,
             }
+            // Design, Prototype and Inspect open a closed right panel.
+            if i > 0 {
+                app.ui.right_collapsed = false;
+            }
         }
     }
     // Floating help button at the bottom right of the canvas.
@@ -210,7 +227,7 @@ fn main_toolbar(app: &mut FigApp, ui: &mut Ui, canvas: Rect, t: &Tokens) {
             (tr("Getting started"), "help.gettingStarted"),
             (tr("Keyboard shortcuts"), "help.shortcuts"),
             (tr("Help page"), "help.page"),
-            (tr("About FigKoja"), "help.about"),
+            (tr("About Koja Interface"), "help.about"),
         ] {
             if crate::right::menu_item(ui, l, crate::shortcuts::shortcut(c).unwrap_or("")) {
                 app.run(c, json!({}));
@@ -349,7 +366,11 @@ pub(crate) fn pill_rect(canvas: Rect, width: f32) -> Rect {
 /// The floating pill (shadow, panel, border) `width` wide at the bottom centre of the canvas: the
 /// toolbar region keyboard navigation moves through.
 fn pill(ui: &Ui, nav: &mut Nav, canvas: Rect, width: f32, t: &Tokens) -> Rect {
-    let rect = pill_rect(canvas, width);
+    pill_at(ui, nav, pill_rect(canvas, width), t)
+}
+
+/// The floating pill at `rect`.
+fn pill_at(ui: &Ui, nav: &mut Nav, rect: Rect, t: &Tokens) -> Rect {
     // The pill takes the press and the drag over it: its buttons sense clicks only, and egui gives
     // a drag the canvas under them would sense to the canvas, so the pen placed an anchor there.
     // Not focusable: the keyboard walks the buttons, not the pill.

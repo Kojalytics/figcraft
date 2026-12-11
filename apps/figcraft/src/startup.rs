@@ -20,7 +20,7 @@ pub fn failed(error: &eframe::Error, quiet: bool) {
     }
     let _ = rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
-        .set_title("FigKoja")
+        .set_title("Koja Interface")
         .set_description(text)
         .set_buttons(rfd::MessageButtons::Ok)
         .show();

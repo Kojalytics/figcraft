@@ -41,6 +41,14 @@ pub fn start() {
                     let ctx = cc.egui_ctx.clone();
                     session.live.install(Box::new(figcraft_collab_net::NetLink::new(std::sync::Arc::new(move || ctx.request_repaint()))));
                     let mut fig = FigApp::new(session, Box::new(WebServices { reduce_motion, ctx: cc.egui_ctx.clone() }));
+                    if crate::phone::is_phone() {
+                        // Phones: the interface zoomed out, and the side panels closed so the canvas
+                        // has the width (the rail's File and Assets open the left one; the toolbar's
+                        // Design, Prototype and Inspect, or View ▸ Panels, the right one). Not stored.
+                        cc.egui_ctx.set_zoom_factor(crate::phone::zoom());
+                        fig.ui.left_collapsed = true;
+                        fig.ui.right_collapsed = true;
+                    }
                     // `#join=<link>`: join that session, as opening an invite link does on the desktop.
                     let hash = web_sys::window().and_then(|w| w.location().hash().ok()).unwrap_or_default();
                     if let Some(link) = crate::query::join_link(&hash) {
@@ -54,7 +62,7 @@ pub fn start() {
         if let Some(el) = document.get_element_by_id(LOADING_ID) {
             match result {
                 Ok(()) => el.remove(),
-                Err(e) => el.set_inner_html(&format!("<p>FigKoja failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>")),
+                Err(e) => el.set_inner_html(&format!("<p>Koja Interface failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>")),
             }
         }
     });
