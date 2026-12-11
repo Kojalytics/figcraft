@@ -35,7 +35,17 @@ pub fn start() {
                         log::info!("figcraft-web: wgpu backend {:?}", rs.adapter.get_info().backend);
                     }
                     let reduce_motion = web_sys::window().and_then(|w| w.match_media("(prefers-reduced-motion: reduce)").ok().flatten());
-                    let mut session = Session::new();
+                    // `#join=<link>`: join that session, as opening an invite link does on the desktop.
+                    let hash = web_sys::window().and_then(|w| w.location().hash().ok()).unwrap_or_default();
+                    let join = crate::query::join_link(&hash);
+                    // Kojalytics: a visit opens the mobile-app template, ready to try (`?blank`: an
+                    // empty document; joining a session: nothing of ours).
+                    let sample = join.is_none() && !query().contains("blank");
+                    let mut session = if sample { Session::empty() } else { Session::new() };
+                    if sample && let Err(e) = session.execute("file.newFromTemplate", &serde_json::json!({"template": "mobile-app"})) {
+                        log::error!("sample design: {e}");
+                        session = Session::new();
+                    }
                     // Live sessions: the browser joins sessions a desktop app hosts; whatever arrives
                     // on the socket wakes the page for a frame.
                     let ctx = cc.egui_ctx.clone();
@@ -49,9 +59,7 @@ pub fn start() {
                         fig.ui.left_collapsed = true;
                         fig.ui.right_collapsed = true;
                     }
-                    // `#join=<link>`: join that session, as opening an invite link does on the desktop.
-                    let hash = web_sys::window().and_then(|w| w.location().hash().ok()).unwrap_or_default();
-                    if let Some(link) = crate::query::join_link(&hash) {
+                    if let Some(link) = join {
                         let link = js_sys::decode_uri_component(link).ok().and_then(|s| s.as_string()).unwrap_or_else(|| link.to_string());
                         figcraft_ui_egui::live::open_invite(&mut fig, &link);
                     }
@@ -78,7 +86,7 @@ struct WebShell {
 
 impl eframe::App for WebShell {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        crate::phone::announce_touch(raw);
+        crate::phone::announce_touch(ctx, raw);
         crate::phone::two_finger_pan(ctx, raw);
     }
 
