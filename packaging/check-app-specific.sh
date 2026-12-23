@@ -20,5 +20,5 @@ for name in ("com.kojalytics.figcraft.yml", "com.kojalytics.figcraft.bundle.yml"
     manifests.append(manifest)
 for key in ("runtime", "runtime-version", "sdk", "finish-args"):
     assert manifests[0][key] == manifests[1][key], f"Flatpak manifests disagree on {key}"
-print("FigKoja package identity ok")
+print("Koja Interface package identity ok")
 PYEOF

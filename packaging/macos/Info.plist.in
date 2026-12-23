@@ -7,9 +7,9 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>FigKoja</string>
+  <string>Koja Interface</string>
   <key>CFBundleName</key>
-  <string>FigKoja</string>
+  <string>Koja Interface</string>
   <key>CFBundleExecutable</key>
   <string>FigKoja</string>
   <key>CFBundleIdentifier</key>
@@ -43,23 +43,23 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the FigKoja authors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the Koja Interface authors. MIT OR Apache-2.0.</string>
 
-  <!-- FigKoja's own format. -->
+  <!-- Koja Interface's own format. -->
   <key>UTExportedTypeDeclarations</key>
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>com.kojalytics.figcraft.document</string>
       <key>UTTypeDescription</key>
-      <string>FigKoja Document</string>
+      <string>Koja Interface Document</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>public.data</string>
         <string>public.content</string>
       </array>
       <key>UTTypeIconFile</key>
-      <string>FigKoja</string>
+      <string>Koja Interface</string>
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
@@ -70,7 +70,7 @@
     </dict>
   </array>
 
-  <!-- figcraft://join?... live session invite links open FigKoja. -->
+  <!-- figcraft://join?... live session invite links open Koja Interface. -->
   <key>CFBundleURLTypes</key>
   <array>
     <dict>
@@ -87,13 +87,13 @@
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>FigKoja Document</string>
+      <string>Koja Interface Document</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Owner</string>
       <key>CFBundleTypeIconFile</key>
-      <string>FigKoja</string>
+      <string>Koja Interface</string>
       <key>LSItemContentTypes</key>
       <array><string>com.kojalytics.figcraft.document</string></array>
     </dict>

@@ -9,8 +9,8 @@ fn main() {
         if std::path::Path::new(ico).exists() {
             res.set_icon(ico);
         }
-        res.set("ProductName", "FigKoja");
-        res.set("FileDescription", "FigKoja");
+        res.set("ProductName", "Koja Interface");
+        res.set("FileDescription", "Koja Interface");
         res.set("CompanyName", "Kojalytics");
         if let Err(e) = res.compile() {
             println!("cargo::warning=winresource: {e}");

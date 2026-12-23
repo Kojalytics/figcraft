@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- shared-mime-info definition for FigKoja's own document type (SVG, PNG and JPEG are already in
+<!-- shared-mime-info definition for Koja Interface's own document type (SVG, PNG and JPEG are already in
      the system database). Installed to /usr/share/mime/packages/ (update-mime-database runs on
      install). -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-figcraft">
-    <comment>FigKoja document</comment>
+    <comment>Koja Interface document</comment>
     <icon name="com.kojalytics.figcraft"/>
     <glob pattern="*.figcraft"/>
   </mime-type>
