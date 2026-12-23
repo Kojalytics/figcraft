@@ -1508,6 +1508,7 @@ dependencies = [
  "fmv-macos-events",
  "image",
  "log",
+ "objc2-foundation 0.3.2",
  "raw-window-handle",
  "rfd",
  "serde_json",
