@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=FigKoja
+Name=Koja Interface
 GenericName=Interface Design Tool
 Comment=Design and prototype user interfaces
 Exec=figcraft %U

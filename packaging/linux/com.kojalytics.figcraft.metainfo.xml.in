@@ -5,14 +5,14 @@
   <id>com.kojalytics.figcraft</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>FigKoja</name>
+  <name>Koja Interface</name>
   <summary>Design and prototype user interfaces</summary>
   <developer id="com.kojalytics">
     <name>Learning Machines LLC</name>
   </developer>
   <description>
     <p>
-      FigKoja is an open-source, native interface design and prototyping tool. Lay out screens
+      Koja Interface is an open-source, native interface design and prototyping tool. Lay out screens
       on an infinite canvas with frames, auto layout and constraints, build reusable components
       and variants, and link screens into clickable prototypes.
     </p>

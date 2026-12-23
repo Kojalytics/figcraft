@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  FigKoja MSI (WiX Toolset v5: `dotnet tool install -g wix`, plus the UI and Util extensions:
+  Koja Interface MSI (WiX Toolset v5: `dotnet tool install -g wix`, plus the UI and Util extensions:
   `wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2`). Built by package.ps1:
 
     wix build figcraft.wxs -arch x64 -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext
@@ -9,28 +9,28 @@
 
   Per-machine install with a setup wizard that names the version: Welcome, install folder
   (Program Files\FigKoja by default, remembered for upgrades), Ready, a progress page, and a
-  Finish page with a ticked "Launch FigKoja" box. Installs a Start Menu shortcut, makes
-  FigKoja the owner of `.figcraft`, and offers it under "Open with" for SVG, PNG and JPEG
+  Finish page with a ticked "Launch Koja Interface" box. Installs a Start Menu shortcut, makes
+  Koja Interface the owner of `.figcraft`, and offers it under "Open with" for SVG, PNG and JPEG
   (without taking over the user's default app for them), plus figcraft-cli when HasCli=1.
   `msiexec /qn` still installs silently.
 
-  UpgradeCode is fixed for FigKoja forever (generated once; never reuse another app's).
+  UpgradeCode is fixed for Koja Interface forever (generated once; never reuse another app's).
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package
-      Name="FigKoja"
+      Name="Koja Interface"
       Manufacturer="Kojalytics"
       Version="$(var.Version)"
       UpgradeCode="067980A2-119F-5514-B288-87AE4B233322"
       Scope="perMachine"
       Compressed="yes"
       Language="1033">
-    <SummaryInformation Description="FigKoja interface design and prototyping tool" Manufacturer="Kojalytics" />
+    <SummaryInformation Description="Koja Interface interface design and prototyping tool" Manufacturer="Kojalytics" />
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
          (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
     <MajorUpgrade AllowSameVersionUpgrades="yes"
-        DowngradeErrorMessage="A newer version of FigKoja is already installed." />
+        DowngradeErrorMessage="A newer version of Koja Interface is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <!-- MSI caches this icon using its Id as the filename. Advertised shortcuts to an
@@ -51,7 +51,7 @@
       <RegistrySearch Id="PreviousInstallFolder" Root="HKLM" Key="Software\FigKoja" Name="InstallDir" Type="raw" />
     </Property>
 
-    <Feature Id="Main" Title="FigKoja" Level="1">
+    <Feature Id="Main" Title="Koja Interface" Level="1">
       <ComponentGroupRef Id="FigcraftFiles" />
     </Feature>
 
@@ -73,8 +73,8 @@
     <Property Id="FigcraftVersion" Value="$(var.DisplayVersion)" />
 
     <!-- Finish page: say where to find the app, and offer to start it (ticked by default). -->
-    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="FigKoja $(var.DisplayVersion) is installed. You can start it any time from the Start menu." />
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch FigKoja" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="Koja Interface $(var.DisplayVersion) is installed. You can start it any time from the Start menu." />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Koja Interface" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
     <Property Id="WixShellExecTarget" Value="[#FigcraftExe]" />
     <!-- Runs in the wizard's own (unelevated) process, so the app starts as the user, not as admin. -->
@@ -85,13 +85,13 @@
     <ComponentGroup Id="FigcraftFiles" Directory="INSTALLFOLDER">
       <Component Id="FigcraftApp" Guid="09F1086C-15DB-50F6-8F7A-BF2483366DC5">
         <File Id="FigcraftExe" Source="$(var.BinDir)\figcraft.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="FigKoja"
-              Description="FigKoja interface design and prototyping" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Koja Interface"
+              Description="Koja Interface interface design and prototyping" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
               Icon="FigcraftIcon.exe" IconIndex="0" />
         </File>
 
-        <!-- .figcraft: FigKoja's own format; FigKoja is its default app. -->
-        <ProgId Id="Figcraft.Document" Description="FigKoja Document" Icon="FigcraftExe" IconIndex="0">
+        <!-- .figcraft: Koja Interface's own format; Koja Interface is its default app. -->
+        <ProgId Id="Figcraft.Document" Description="Koja Interface Document" Icon="FigcraftExe" IconIndex="0">
           <Extension Id="figcraft" ContentType="application/x-figcraft">
             <Verb Id="open" Command="Open" TargetFile="FigcraftExe" Argument="&quot;%1&quot;" />
           </Extension>
@@ -105,7 +105,7 @@
         <RegistryValue Root="HKLM" Key="Software\Classes\.jpeg\OpenWithProgids" Name="Figcraft.Image" Value="" Type="string" />
 
         <!-- "Open with" app list and the Run dialog (Win+R "figcraft"). -->
-        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\figcraft.exe" Name="FriendlyAppName" Value="FigKoja" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\figcraft.exe" Name="FriendlyAppName" Value="Koja Interface" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\figcraft.exe\shell\open\command" Value="&quot;[#FigcraftExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\figcraft.exe\SupportedTypes" Name=".figcraft" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\figcraft.exe\SupportedTypes" Name=".svg" Value="" Type="string" />

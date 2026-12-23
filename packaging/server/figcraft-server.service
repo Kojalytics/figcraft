@@ -4,7 +4,7 @@
 # Logs:    journalctl -u figcraft-server
 
 [Unit]
-Description=FigKoja collaboration server
+Description=Koja Interface collaboration server
 Documentation=https://github.com/Kojalytics/figcraft/blob/main/docs/server.md
 Wants=network-online.target
 After=network-online.target
