@@ -1,6 +1,7 @@
 //! The browser shell: web `Services` and the eframe web runner.
 
 use figcraft_engine::Session;
+use figcraft_ui_egui::pending_open::{ImportTarget, PendingOpen};
 use figcraft_ui_egui::{FigApp, Services};
 use wasm_bindgen::JsCast as _;
 
@@ -63,7 +64,7 @@ pub fn start() {
                         let link = js_sys::decode_uri_component(link).ok().and_then(|s| s.as_string()).unwrap_or_else(|| link.to_string());
                         figcraft_ui_egui::live::open_invite(&mut fig, &link);
                     }
-                    Ok(Box::new(WebShell { fig }))
+                    Ok(Box::new(WebShell { fig, inbox: Inbox::default() }))
                 }),
             )
             .await;
@@ -80,8 +81,41 @@ fn query() -> String {
     web_sys::window().and_then(|w| w.location().search().ok()).unwrap_or_default()
 }
 
+/// Files the visitor dropped on the page, read and waiting to be opened: `(name, bytes)`.
+type Inbox = std::rc::Rc<std::cell::RefCell<Vec<(String, Vec<u8>)>>>;
+
 struct WebShell {
     fig: FigApp,
+    inbox: Inbox,
+}
+
+impl WebShell {
+    /// A page reads a dropped file asynchronously: take the drop before the app sees it, and once
+    /// its bytes are there open a design as a document of its own, or put a picture on the page.
+    fn dropped(&mut self, ctx: &egui::Context) {
+        for f in ctx.input_mut(|i| std::mem::take(&mut i.raw.dropped_files)) {
+            let name = f.path().file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "dropped.png".into());
+            let (inbox, ctx) = (self.inbox.clone(), ctx.clone());
+            wasm_bindgen_futures::spawn_local(async move {
+                match f.bytes_async().await {
+                    Ok(bytes) => {
+                        inbox.borrow_mut().push((name, bytes));
+                        ctx.request_repaint();
+                    }
+                    Err(e) => log::error!("couldn't read dropped file {name}: {e}"),
+                }
+            });
+        }
+        for (name, bytes) in self.inbox.take() {
+            use base64::Engine as _;
+            let design = [".figcraft", ".fig", ".json"].iter().any(|e| name.to_ascii_lowercase().ends_with(e));
+            let target = self.fig.session.ds().ok().filter(|_| !design).map(|d| ImportTarget { uid: d.uid, page: d.page, name: d.doc.name.clone() });
+            let command = if target.is_some() { "file.import" } else { "file.open" };
+            let params = serde_json::json!({"data": base64::engine::general_purpose::STANDARD.encode(&bytes), "name": name});
+            self.fig.ui.pending_opens.push(PendingOpen { label: name, params, command, target });
+            ctx.request_repaint();
+        }
+    }
 }
 
 impl eframe::App for WebShell {
@@ -92,6 +126,7 @@ impl eframe::App for WebShell {
 
     // `FigApp::ui` runs its own per-frame logic first (fonts, theme), like the desktop app.
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.dropped(ui.ctx());
         self.fig.ui(ui);
     }
 }
